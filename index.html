@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bitácora de Lavado de Rejas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --bg: #1c1f24;
+    --panel: #262b33;
+    --panel-2: #2f353e;
+    --line: #3a4149;
+    --text: #e8e6e1;
+    --muted: #8b93a0;
+    --amber: #f2a93b;
+    --amber-dim: #7a5a22;
+    --green: #4caf7d;
+    --red: #e2543d;
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #232830 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding-bottom:40px;
+  }
+  .brand{
+    font-family:'Barlow Condensed',sans-serif;
+    text-transform:uppercase;
+  }
+  header.top{
+    position:sticky; top:0; z-index:10;
+    background:linear-gradient(180deg, #1c1f24 80%, rgba(28,31,36,0));
+    padding:18px 16px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  .top-inner{
+    max-width:720px; margin:0 auto;
+    display:flex; align-items:center; gap:12px;
+  }
+  .tag{
+    width:38px;height:38px;border-radius:8px;
+    background:repeating-linear-gradient(45deg, var(--amber) 0 6px, #1c1f24 6px 12px);
+    border:2px solid var(--amber);
+    flex:0 0 auto;
+  }
+  h1.brand{
+    font-size:22px; font-weight:700; letter-spacing:0.03em; margin:0;
+    line-height:1.05;
+  }
+  .subtitle{
+    color:var(--muted); font-size:12.5px; margin-top:2px;
+  }
+
+  main{max-width:720px; margin:0 auto; padding:18px 16px 0;}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:22px;
+  }
+  .card-title{
+    font-family:'Barlow Condensed',sans-serif;
+    text-transform:uppercase;
+    font-size:15px;
+    letter-spacing:0.08em;
+    color:var(--amber);
+    margin:0 0 14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .card-title::before{
+    content:'';
+    width:6px;height:6px;background:var(--amber);
+    display:inline-block;
+    transform:rotate(45deg);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px 12px;
+  }
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field.full{grid-column:1 / -1;}
+  label{
+    font-size:11.5px; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--muted); font-weight:600;
+  }
+  input[type=date], input[type=time], input[type=number], input[type=text]{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:15px;
+    padding:10px 10px;
+    border-radius:8px;
+    width:100%;
+  }
+  input[type=text].unidad{
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    font-weight:600;
+  }
+  input:focus, button:focus, .stamp:focus{
+    outline:2px solid var(--amber);
+    outline-offset:1px;
+  }
+  input::-webkit-calendar-picker-indicator{filter:invert(0.7);}
+
+  .stamp-group{
+    display:flex; gap:10px;
+  }
+  .stamp{
+    flex:1;
+    background:var(--panel-2);
+    border:2px dashed var(--line);
+    color:var(--muted);
+    border-radius:8px;
+    padding:10px 8px;
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:15px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    text-align:center;
+    cursor:pointer;
+    transition:all .12s ease;
+  }
+  .stamp.active[data-v="viaje"]{
+    border-color:var(--amber); color:var(--amber); border-style:solid;
+    background:rgba(242,169,59,0.08);
+  }
+  .stamp.active[data-v="procesado"]{
+    border-color:var(--green); color:var(--green); border-style:solid;
+    background:rgba(76,175,125,0.08);
+  }
+
+  .dur-row{display:flex; gap:8px; align-items:center;}
+  .dur-row input{width:100%;}
+  .dur-sep{color:var(--muted); font-family:'IBM Plex Mono',monospace;}
+
+  .btn-add{
+    margin-top:16px;
+    width:100%;
+    background:var(--amber);
+    color:#1c1f24;
+    border:none;
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:17px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    padding:13px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .btn-add:active{transform:translateY(1px);}
+
+  .err{
+    color:var(--red); font-size:12.5px; margin-top:8px; min-height:14px;
+  }
+
+  /* ticket perforation divider */
+  .perf{
+    display:flex; align-items:center; gap:6px;
+    margin:6px 0 20px;
+    color:var(--muted);
+  }
+  .perf::before,.perf::after{
+    content:'';
+    flex:1;
+    height:0;
+    border-top:2px dashed var(--line);
+  }
+  .perf span{font-size:11px; letter-spacing:0.1em; text-transform:uppercase; font-family:'Barlow Condensed',sans-serif;}
+
+  .log-header{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:12px;
+  }
+  .count-pill{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px; color:var(--muted);
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    padding:3px 9px; border-radius:20px;
+  }
+
+  .entry{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-left:3px solid var(--amber);
+    border-radius:8px;
+    padding:12px 12px;
+    margin-bottom:10px;
+    position:relative;
+  }
+  .entry.procesado{border-left-color:var(--green);}
+  .entry-top{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:8px;
+  }
+  .unidad-tag{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700; font-size:18px; letter-spacing:0.03em;
+  }
+  .origen-tag{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:0.08em;
+    padding:2px 8px; border-radius:20px;
+    font-family:'Barlow Condensed',sans-serif;
+    border:1px solid var(--amber); color:var(--amber);
+  }
+  .entry.procesado .origen-tag{border-color:var(--green); color:var(--green);}
+  .del-btn{
+    background:none; border:none; color:var(--muted);
+    font-size:16px; cursor:pointer; padding:2px 6px;
+    line-height:1;
+  }
+  .del-btn:hover{color:var(--red);}
+
+  .entry-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:6px 14px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+  }
+  .entry-grid .lbl{color:var(--muted); font-size:10.5px; text-transform:uppercase; letter-spacing:0.05em; display:block;}
+  .entry-grid .val{color:var(--text);}
+  .val.clean{color:var(--green);}
+  .val.dirty{color:var(--red);}
+
+  .btn-img{
+    width:100%;
+    background:var(--panel-2);
+    color:var(--amber);
+    border:1px solid var(--amber-dim);
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    padding:11px;
+    border-radius:8px;
+    cursor:pointer;
+    margin-bottom:14px;
+  }
+  .btn-img:active{transform:translateY(1px);}
+  .btn-img:disabled{opacity:0.6; cursor:default;}
+
+  #imgCapture{
+    background:var(--bg);
+    padding:16px;
+    width:680px;
+  }
+  #imgCapture .cap-title{
+    font-family:'Barlow Condensed',sans-serif;
+    text-transform:uppercase;
+    font-size:20px; font-weight:700;
+    color:var(--amber);
+    margin:0 0 4px;
+  }
+  #imgCapture .cap-sub{
+    color:var(--muted); font-size:12px; margin:0 0 14px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+
+  .empty{
+    text-align:center; color:var(--muted); font-size:13.5px;
+    padding:30px 10px;
+    border:1px dashed var(--line); border-radius:8px;
+  }
+
+  footer{
+    max-width:720px; margin:24px auto 0; padding:0 16px;
+    color:var(--muted); font-size:11px; text-align:center;
+  }
+
+  @media (max-width:420px){
+    .grid{grid-template-columns:1fr 1fr;}
+    h1.brand{font-size:19px;}
+  }
+
+  select{background:var(--panel-2);border:1px solid var(--line);color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:15px;padding:10px;border-radius:8px;width:100%;min-height:44px;}
+  select:disabled{opacity:.5;}
+  select:focus{outline:2px solid var(--amber);outline-offset:1px;}
+  .stamp-group{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));}
+  .stamp small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0;text-transform:none;margin-top:2px;opacity:.8;}
+  .stamp.active{border-color:var(--amber);color:var(--amber);border-style:solid;background:rgba(242,169,59,0.08);}
+  .total-box{background:var(--panel-2);border:1px dashed var(--line);border-radius:8px;padding:10px;min-height:44px;display:flex;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:var(--amber);}
+  input.auto{border-style:dashed;border-color:var(--amber-dim);color:var(--amber);}
+  .hint{color:var(--muted);font-size:12px;margin-top:-4px;}
+  .hint.bad{color:var(--red);}
+  .entry-grid .wide{grid-column:1 / -1;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="tag" aria-hidden="true"></div>
+    <div>
+      <h1 class="brand">Bitácora de Rejas</h1>
+      <div class="subtitle">Registro de turno · guardado en este dispositivo</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2 class="card-title">Nuevo registro</h2>
+
+    <div class="grid">
+      <div class="field full">
+        <label for="fecha">Fecha</label>
+        <input type="date" id="fecha">
+      </div>
+      <div class="field full">
+        <label>Tipo de unidad</label>
+        <div class="stamp-group" id="tipos"></div>
+      </div>
+      <div class="field">
+        <label for="unidad">Unidad</label>
+        <select id="unidad" disabled></select>
+      </div>
+      <div class="field">
+        <label>Total de rejas</label>
+        <div class="total-box" id="totalBox">—</div>
+      </div>
+      <div class="field">
+        <label for="limpias">Rejas limpias</label>
+        <input type="number" id="limpias" min="0" step="1" inputmode="numeric" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="sucias">Rejas sucias</label>
+        <input type="number" id="sucias" min="0" step="1" inputmode="numeric" placeholder="0">
+      </div>
+      <div class="field full hint" id="rejasHint"></div>
+      <div class="field">
+        <label for="horaInicio">Hora de inicio</label>
+        <input type="time" id="horaInicio">
+      </div>
+      <div class="field">
+        <label for="horaFin">Hora de fin</label>
+        <input type="time" id="horaFin">
+      </div>
+      <div class="field full">
+        <label for="horaLavadoManual">Hora en que terminó el lavado a mano</label>
+        <input type="time" id="horaLavadoManual">
+      </div>
+    </div>
+
+    <div class="err" id="errMsg"></div>
+    <button class="btn-add" id="btnAdd">Agregar registro</button>
+  </section>
+
+  <div class="perf"><span>Historial de turno</span></div>
+
+  <section>
+    <div class="log-header">
+      <h2 class="card-title" style="margin:0;">Registros</h2>
+      <span class="count-pill" id="countPill">0 registros</span>
+    </div>
+    <button class="btn-img" id="btnImg">Guardar registros como imagen</button>
+    <div id="log"></div>
+  </section>
+</main>
+
+<footer>Los datos se guardan solo en este navegador/dispositivo.</footer>
+
+<script>
+    const unidades={
+        "044":{clave:"P-044", tipo: "Nissan", rejas: 48},        
+        4: { clave:"V-004", tipo: "Nissan", rejas: 48},
+        5: {clave:"V-005", tipo: "Nissan", rejas: 48},
+        98: {clave:"V-098", tipo: "Nissan", rejas: 48},
+        99: {clave:"V-099", tipo: "Nissan", rejas: 48},
+        100: {clave:"V-100", tipo: "Nissan", rejas: 48},
+        1: {clave:"V-001", tipo: "Hormiga", rejas: 160},
+        2: {clave:"V-002", tipo: "Hormiga", rejas: 160},
+        11: {clave:"V-011", tipo: "Hormiga", rejas: 160},
+        15: {clave:"V-015", tipo: "Hormiga", rejas: 160},
+        18: {clave:"V-018", tipo: "Hormiga", rejas: 160},
+        19: {clave:"V-019", tipo: "Hormiga", rejas: 160},
+        23: {clave:"V-023", tipo: "Hormiga", rejas: 160},
+        29: {clave:"V-029", tipo: "Hormiga", rejas: 160},
+        31: {clave:"V-031", tipo: "Hormiga", rejas: 160},
+        32: {clave:"V-032", tipo: "Hormiga", rejas: 160},
+        35: {clave:"V-035", tipo: "Hormiga", rejas: 160},
+        36: {clave:"V-036", tipo: "Hormiga", rejas: 160},
+        39: {clave:"V-039", tipo: "Hormiga", rejas: 160},
+        43: {clave:"V-043", tipo: "Hormiga", rejas: 160},
+        46: {clave:"V-046", tipo: "Hormiga", rejas: 160},
+        65: {clave:"V-065", tipo: "Hormiga", rejas: 160},
+        70: {clave:"V-070", tipo: "Hormiga", rejas: 160},
+        71: {clave:"V-071", tipo: "Hormiga", rejas: 160},
+        72: {clave:"V-072", tipo: "Hormiga", rejas: 160},
+        73: {clave:"V-073", tipo: "Hormiga", rejas: 160},
+        82: {clave:"V-082", tipo: "Hormiga", rejas: 160},
+        84: {clave:"V-084", tipo: "Hormiga", rejas: 160},
+        85: {clave:"V-085", tipo: "Hormiga", rejas: 160},
+        90: {clave:"V-090", tipo: "Hormiga", rejas: 160},
+        96: {clave:"V-096", tipo: "Hormiga", rejas: 160},
+        25: {clave:"V-025", tipo: "Rabon", rejas: 252},
+        26: {clave:"V-026", tipo: "Rabon", rejas: 252},
+        38: {clave:"V-038", tipo: "Rabon", rejas: 252},
+        44: {clave:"V-044", tipo: "Rabon", rejas: 252},
+        45: {clave:"V-045", tipo: "Rabon", rejas: 252},
+        48: {clave:"V-048", tipo: "Rabon", rejas: 252},
+        49: {clave:"V-049", tipo: "Rabon", rejas: 252},
+        50: {clave:"V-050", tipo: "Rabon", rejas: 252},
+        51: {clave:"V-051", tipo: "Rabon", rejas: 252},
+        52: {clave:"V-052", tipo: "Rabon", rejas: 252},
+        53: {clave:"V-053", tipo: "Rabon", rejas: 252},
+        54: {clave:"V-054", tipo: "Rabon", rejas: 252},
+        56: {clave:"V-056", tipo: "Rabon", rejas: 252},
+        58: {clave:"V-058", tipo: "Rabon", rejas: 252},
+        59: {clave:"V-059", tipo: "Rabon", rejas: 252},
+        68: {clave:"V-068", tipo: "Rabon", rejas: 252},
+        69: {clave:"V-069", tipo: "Rabon", rejas:252},
+        75: {clave:"V-075", tipo: "Rabon", rejas: 252},
+        47: {clave:"V-047", tipo: "Torton", rejas: 320},
+        66: {clave:"V-066", tipo: "Torton", rejas: 320},
+        67: {clave:"V-067", tipo: "Torton", rejas: 320},
+        76: {clave:"V-076", tipo: "Torton", rejas: 320},
+        77: {clave:"V-077", tipo: "Torton", rejas: 320},
+        79: {clave:"V-079", tipo: "Torton", rejas: 320},
+        80: {clave:"V-080", tipo: "Torton", rejas: 320},
+        81: {clave:"V-081", tipo: "Torton", rejas: 320},
+        88: {clave:"V-088", tipo: "Torton", rejas: 320},
+        89: {clave:"V-089", tipo: "Torton", rejas: 320},
+        92: {clave:"V-092", tipo: "Torton", rejas: 320},
+        93: {clave:"V-093", tipo: "Torton", rejas: 320},
+        94: {clave:"V-094", tipo: "Torton", rejas: 320},
+        95: {clave:"V-095", tipo: "Torton", rejas: 320},
+        9: {clave: "M-009", tipo: "Torton", rejas: 320},
+        "013": {clave:"VP-013", tipo: "Plana roja", rejas: 400},
+        "014": {clave:"J-014", tipo: "Plana roja", rejas: 400},
+        "015": {clave:"VP-015", tipo: "Plana roja", rejas: 400},
+        "016": {clave:"J-016", tipo: "Plana roja", rejas: 400},
+        "017": {clave:"VP-017", tipo: "Plana roja", rejas: 400},
+        "018": {clave:"VP-018", tipo: "Plana roja", rejas: 400},
+        "019": {clave:"VP-019", tipo: "Plana roja", rejas: 400},
+        "020": {clave:"VP-020", tipo: "Plana roja", rejas: 400},
+        "01": {clave:"VP-001", tipo: "Plana negra", rejas: 480},
+        "02": {clave:"VP-002", tipo: "Plana negra", rejas: 480},
+        "03": {clave:"VP-003", tipo: "Plana negra", rejas: 480},
+        "04": {clave:"VP-004", tipo: "Plana negra", rejas: 480},
+        "05": {clave:"VP-005", tipo: "Plana negra", rejas: 480},
+        "06": {clave:"VP-006", tipo: "Plana negra", rejas: 480},
+        "07": {clave:"J-007", tipo: "Plana negra", rejas: 480},
+        "08": {clave:"VP-008", tipo: "Plana negra", rejas: 480},
+        "09": {clave:"VP-009", tipo: "Plana negra", rejas: 480},
+        "010": {clave:"VP-010", tipo: "Plana negra", rejas: 480},
+        "011": {clave:"VP-011", tipo: "Plana negra", rejas: 480},
+        "012": {clave:"VP-012", tipo: "Plana negra", rejas: 480},
+        "068": {clave:"PM-068", tipo: "Isuzu", rejas: 63},
+        13: {clave:"V-013", tipo: "Isuzu", rejas: 98},
+        7: {clave:"I-007", tipo: "Hormigon", rejas: 256},
+    };
+    
+</script>
+<script>
+  const STORAGE_KEY = 'rejas_log_v1';
+  let tipoSel = null, claveSel = null, totalSel = null, lastEdited = 'limpias';
+  const $ = id => document.getElementById(id);
+  const els = {
+    fecha: $('fecha'), unidad: $('unidad'), tipos: $('tipos'), total: $('totalBox'),
+    horaInicio: $('horaInicio'), horaFin: $('horaFin'),
+    limpias: $('limpias'), sucias: $('sucias'), hint: $('rejasHint'),
+    horaLavadoManual: $('horaLavadoManual'),
+    err: $('errMsg'), log: $('log'), countPill: $('countPill'),
+  };
+
+  // Fecha local (toISOString usaba UTC y después de las 6 pm marcaba el día siguiente)
+  function todayStr(){
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  els.fecha.value = todayStr();
+
+  // ---- Unidades (de Unidades.js) ----
+  const lista = Object.values(unidades);
+  const rejasDe = t => lista.filter(u => u.tipo === t).map(u => u.rejas);
+  const tipos = [...new Set(lista.map(u => u.tipo))].sort((a,b) => Math.min(...rejasDe(a)) - Math.min(...rejasDe(b)));
+  const numDe = c => parseInt(c.split('-')[1], 10);
+
+  els.tipos.innerHTML = tipos.map(t => {
+    const r = rejasDe(t), mn = Math.min(...r), mx = Math.max(...r);
+    return `<button type="button" class="stamp" data-tipo="${t}">${t}<small>${mn === mx ? mn : mn + '–' + mx} rejas</small></button>`;
+  }).join('');
+  els.tipos.addEventListener('click', ev => {
+    const b = ev.target.closest('.stamp');
+    if(b) selectTipo(b.dataset.tipo);
+  });
+
+  function selectTipo(t){
+    tipoSel = t;
+    els.tipos.querySelectorAll('.stamp').forEach(b => b.classList.toggle('active', b.dataset.tipo === t));
+    const us = t ? lista.filter(u => u.tipo === t).sort((a,b) => numDe(a.clave) - numDe(b.clave)) : [];
+    els.unidad.innerHTML = `<option value="">${t ? 'Selecciona unidad' : 'Elige un tipo'}</option>` +
+      us.map(u => `<option value="${u.clave}">${u.clave}</option>`).join('');
+    els.unidad.disabled = !t;
+    setUnidad('');
+  }
+
+  function setUnidad(clave){
+    const u = clave ? lista.find(x => x.clave === clave) : null;
+    claveSel = u ? u.clave : null;
+    totalSel = u ? u.rejas : null;
+    els.total.textContent = u ? u.rejas : '—';
+    els.limpias.max = els.sucias.max = u ? u.rejas : '';
+    calcular();
+  }
+  els.unidad.addEventListener('change', () => setUnidad(els.unidad.value));
+
+  // ---- Limpias / sucias: se captura una y la otra se calcula ----
+  function calcular(){
+    const src = lastEdited === 'sucias' ? els.sucias : els.limpias;
+    const dst = src === els.sucias ? els.limpias : els.sucias;
+    dst.value = ''; dst.classList.remove('auto'); els.hint.classList.remove('bad');
+    let msg = totalSel === null
+      ? 'Elige la unidad para calcular la otra cantidad automáticamente.'
+      : 'Captura limpias o sucias; la otra se calcula sola.';
+    if(src.value !== '' && totalSel !== null){
+      const n = Number(src.value);
+      if(!Number.isInteger(n) || n < 0 || n > totalSel){
+        msg = `Debe ser un número entero entre 0 y ${totalSel}.`;
+        els.hint.classList.add('bad');
+      }else{
+        dst.value = totalSel - n; dst.classList.add('auto');
+      }
+    }
+    els.hint.textContent = msg;
+  }
+  els.limpias.addEventListener('input', () => { lastEdited = 'limpias'; calcular(); });
+  els.sucias.addEventListener('input', () => { lastEdited = 'sucias'; calcular(); });
+  selectTipo(null);
+
+  // ---- Formato de hora 12 h ----
+  function fmt12(t){
+    if(!t) return '--:--';
+    const [H, M] = t.split(':').map(Number);
+    return `${H % 12 || 12}:${String(M).padStart(2,'0')} ${H >= 12 ? 'PM' : 'AM'}`;
+  }
+
+  function entryCard(e, withDel){
+    const clave = e.clave || e.unidad || '';
+    const tipo = e.tipo || (e.origen === 'viaje' ? 'Viaje' : e.origen === 'procesado' ? 'Procesado' : '');
+    const total = e.total != null ? e.total : (e.limpias || 0) + (e.sucias || 0);
+    return `
+      <div class="entry">
+        <div class="entry-top">
+          <span class="unidad-tag">${escapeHtml(clave)}</span>
+          <span class="origen-tag">${escapeHtml(tipo)}</span>
+          ${withDel ? `<button class="del-btn" title="Eliminar" data-id="${e.id}">✕</button>` : ''}
+        </div>
+        <div class="entry-grid">
+          <div><span class="lbl">Fecha</span><span class="val">${fmtFecha(e.fecha)}</span></div>
+          <div><span class="lbl">Total de rejas</span><span class="val">${total}</span></div>
+          <div class="wide"><span class="lbl">Horario</span><span class="val">${fmt12(e.horaInicio)} – ${fmt12(e.horaFin)}</span></div>
+          <div><span class="lbl">Limpias</span><span class="val clean">${e.limpias}</span></div>
+          <div><span class="lbl">Sucias</span><span class="val dirty">${e.sucias}</span></div>
+          <div class="wide"><span class="lbl">Fin lavado a mano</span><span class="val">${fmt12(e.horaLavadoManual)}</span></div>
+        </div>
+      </div>`;
+  }
+
+  function loadEntries(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){
+      console.error('Error leyendo almacenamiento', e);
+      return [];
+    }
+  }
+
+  function saveEntries(entries){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }catch(e){
+      console.error('Error guardando', e);
+      els.err.textContent = 'No se pudo guardar el registro en este dispositivo.';
+    }
+  }
+
+  function fmtFecha(iso){
+    const [y,m,d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function render(){
+    const entries = loadEntries();
+    els.countPill.textContent = entries.length === 1 ? '1 registro' : `${entries.length} registros`;
+
+    if(entries.length === 0){
+      els.log.innerHTML = '<div class="empty">Aún no hay registros. Agrega el primero arriba.</div>';
+      return;
+    }
+
+    const sorted = [...entries].sort((a,b) => (b.fecha + b.horaInicio).localeCompare(a.fecha + a.horaInicio));
+
+    els.log.innerHTML = sorted.map(e => entryCard(e, true)).join('');
+
+    document.querySelectorAll('.del-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const remaining = loadEntries().filter(e => e.id !== id);
+        saveEntries(remaining);
+        render();
+      });
+    });
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  document.getElementById('btnImg').addEventListener('click', async () => {
+    const entries = loadEntries();
+    const btn = document.getElementById('btnImg');
+
+    if(entries.length === 0){
+      els.err.textContent = 'No hay registros para guardar como imagen.';
+      return;
+    }
+    els.err.textContent = '';
+
+    const sorted = [...entries].sort((a,b) => (b.fecha + b.horaInicio).localeCompare(a.fecha + a.horaInicio));
+
+    // Contenedor temporal fuera de pantalla con todos los registros, para capturarlo como imagen
+    const capture = document.createElement('div');
+    capture.id = 'imgCapture';
+    capture.style.position = 'fixed';
+    capture.style.left = '-9999px';
+    capture.style.top = '0';
+
+    const rowsHtml = sorted.map(e => entryCard(e, false)).join('');
+
+    const now = new Date();
+    const stamp = now.toLocaleString('es-MX');
+
+    capture.innerHTML = `
+      <div class="cap-title">Bitácora de Rejas</div>
+      <div class="cap-sub">Exportado ${stamp} · ${entries.length} registro${entries.length === 1 ? '' : 's'}</div>
+      ${rowsHtml}
+    `;
+
+    document.body.appendChild(capture);
+
+    btn.disabled = true;
+    btn.textContent = 'Generando imagen...';
+
+    try{
+      const canvas = await html2canvas(capture, {
+        backgroundColor: '#1c1f24',
+        scale: 2,
+      });
+
+      const filename = `bitacora-rejas-${todayStr()}.png`;
+
+      // En móvil (sobre todo iOS) el atributo "download" suele ignorarse y
+      // el navegador solo abre la imagen sin descargarla. Usamos el menú
+      // nativo de compartir cuando está disponible, para poder guardarla
+      // directamente en la galería/fotos.
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+
+      let shared = false;
+      if(blob && navigator.canShare && navigator.canShare({ files: [new File([blob], filename, { type: 'image/png' })] })){
+        try{
+          await navigator.share({
+            files: [new File([blob], filename, { type: 'image/png' })],
+            title: 'Bitácora de Rejas',
+          });
+          shared = true;
+        }catch(shareErr){
+          // El usuario canceló el share sheet u ocurrió un error; seguimos con el respaldo.
+          if(shareErr && shareErr.name === 'AbortError'){
+            shared = true; // no mostrar error si solo canceló
+          }
+        }
+      }
+
+      if(!shared){
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = dataUrl;
+        link.click();
+
+        // Respaldo: si el navegador ignoró la descarga (común en móvil),
+        // abrimos la imagen en una pestaña nueva para guardarla manualmente.
+        setTimeout(() => {
+          const win = window.open(dataUrl, '_blank');
+          if(!win){
+            els.err.textContent = 'Si no se descargó, mantén presionada la imagen que se abrió para guardarla.';
+          }
+        }, 300);
+      }
+    }catch(e){
+      console.error('Error generando imagen', e);
+      els.err.textContent = 'No se pudo generar la imagen.';
+    }finally{
+      document.body.removeChild(capture);
+      btn.disabled = false;
+      btn.textContent = 'Guardar registros como imagen';
+    }
+  });
+
+  $('btnAdd').addEventListener('click', () => {
+    els.err.textContent = '';
+    const fecha = els.fecha.value, horaInicio = els.horaInicio.value, horaFin = els.horaFin.value;
+    const lStr = els.limpias.value, sStr = els.sucias.value;
+    const L = Number(lStr), S = Number(sStr);
+
+    if(!fecha){ els.err.textContent = 'Indica la fecha.'; return; }
+    if(!tipoSel){ els.err.textContent = 'Selecciona el tipo de unidad.'; return; }
+    if(!claveSel){ els.err.textContent = 'Selecciona la unidad.'; return; }
+    if(!horaInicio || !horaFin){ els.err.textContent = 'Indica hora de inicio y de fin.'; return; }
+    if(lStr === '' || sStr === '' || !Number.isInteger(L) || !Number.isInteger(S) || L < 0 || S < 0 || L + S !== totalSel){
+      els.err.textContent = `Indica las rejas limpias o sucias (entre 0 y ${totalSel}).`; return;
+    }
+
+    const entry = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      fecha, clave: claveSel, tipo: tipoSel, total: totalSel,
+      horaInicio, horaFin, limpias: L, sucias: S,
+      horaLavadoManual: els.horaLavadoManual.value,
+    };
+
+    const entries = loadEntries();
+    entries.push(entry);
+    saveEntries(entries);
+
+    els.horaInicio.value = ''; els.horaFin.value = ''; els.horaLavadoManual.value = '';
+    els.limpias.value = ''; els.sucias.value = ''; lastEdited = 'limpias';
+    selectTipo(null);
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
